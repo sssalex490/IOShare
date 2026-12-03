@@ -1,0 +1,19 @@
+{
+  "name": "ioshare",
+  "version": "1.0.0",
+  "description": "AirDrop-style file sharing for the web. Desktop to iOS PWA over local network or QR / 4-digit code.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "wrangler dev --ip 0.0.0.0",
+    "deploy": "wrangler deploy",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^2.0.4",
+    "sharp": "^0.35.6",
+    "wrangler": "^4.0.0"
+  }
+}

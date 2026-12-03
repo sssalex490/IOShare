@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>IOShare</title>
+    <meta name="description" content="Kirim file antar perangkat, mirip AirDrop, langsung dari browser." />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="IOShare" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <img src="/icons/icon.svg" alt="" width="28" height="28" />
+          <span>IOShare</span>
+        </div>
+        <button id="btn-settings" class="icon-btn" aria-label="Pengaturan"></button>
+      </header>
+
+      <nav class="seg" role="tablist" aria-label="Mode koneksi">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button role="tab" data-tab="local" aria-selected="true"><span data-i="wifi"></span>Jaringan lokal</button>
+        <button role="tab" data-tab="code" aria-selected="false"><span data-i="qr"></span>Kode &amp; QR</button>
+      </nav>
+
+      <main>
+        <!-- LOCAL -->
+        <section id="view-local" class="view">
+          <div class="stage" id="stage-local">
+            <div class="radar" aria-hidden="true"><i></i><i></i><i></i><b data-i="wifi"></b></div>
+            <h2 id="local-title">Mencari perangkat…</h2>
+            <p class="muted" id="local-sub">Buka IOShare di perangkat lain yang tersambung ke jaringan Wi‑Fi yang sama.</p>
+          </div>
+          <div class="peers" id="peers-local"></div>
+        </section>
+
+        <!-- CODE -->
+        <section id="view-code" class="view" hidden>
+          <div id="code-idle" class="cards">
+            <div class="card">
+              <h3>Tampilkan kode</h3>
+              <p class="muted">Dapatkan kode 4 digit dan QR untuk dipindai perangkat lain.</p>
+              <button class="btn primary" id="btn-host">Buat kode</button>
+            </div>
+            <div class="card">
+              <h3>Masukkan kode</h3>
+              <p class="muted">Ketik kode dari perangkat lain atau pindai QR-nya.</p>
+              <input id="code-input" class="code-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" aria-label="Kode 4 digit" />
+              <div class="row">
+                <button class="btn primary" id="btn-join" disabled>Gabung</button>
+                <button class="btn" id="btn-scan"><span data-i="qr"></span>Pindai QR</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="code-active" hidden>
+            <div class="card center" id="host-card" hidden>
+              <p class="muted">Kode kamu</p>
+              <div class="code-big" id="code-big" aria-live="polite">0000</div>
+              <div class="qr" id="qr"></div>
+              <p class="muted small">Pindai QR atau masukkan kode di perangkat lain. Kamu akan diminta menyetujui sambungan.</p>
+            </div>
+            <div class="stage compact" id="code-status">
+              <div class="radar" aria-hidden="true"><i></i><i></i><i></i><b data-i="wifi"></b></div>
+              <h2 id="code-title"></h2>
+              <p class="muted" id="code-sub"></p>
+            </div>
+            <div class="peers" id="peers-code"></div>
+            <button class="btn ghost danger" id="btn-leave">Akhiri sesi</button>
+          </div>
+        </section>
+
+        <section id="transfers" class="transfers" aria-live="polite"></section>
+      </main>
+
+      <footer class="foot">
+        <span id="foot-note">File dikirim langsung antar perangkat. Jika tidak bisa, lewat cloud dan dihapus otomatis.</span>
+      </footer>
+    </div>
+
+    <div id="drop" class="drop" hidden>Lepas file di sini</div>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <input id="file-input" type="file" multiple hidden />
+
+    <!-- incoming offer -->
+    <dialog id="dlg-offer" class="sheet">
+      <form method="dialog">
+        <div class="sheet-icon" id="offer-icon"></div>
+        <h3 id="offer-title"></h3>
+        <p class="muted" id="offer-sub"></p>
+        <ul class="filelist" id="offer-files"></ul>
+        <div class="row">
+          <button class="btn" value="decline" id="offer-decline">Tolak</button>
+          <button class="btn primary" value="accept" id="offer-accept">Terima</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- join request (host) -->
+    <dialog id="dlg-join" class="sheet">
+      <form method="dialog">
+        <div class="sheet-icon" id="join-icon"></div>
+        <h3 id="join-title"></h3>
+        <p class="muted">Ingin terhubung memakai kodemu. Izinkan hanya jika kamu mengenalnya.</p>
+        <div class="row">
+          <button class="btn" value="deny" id="join-deny">Tolak</button>
+          <button class="btn primary" value="allow" id="join-allow">Izinkan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- QR scanner -->
+    <dialog id="dlg-scan" class="sheet scan">
+      <div class="scan-box">
+        <video id="scan-video" playsinline muted></video>
+        <div class="scan-frame" aria-hidden="true"></div>
+      </div>
+      <p class="muted center" id="scan-msg">Arahkan kamera ke QR di perangkat lain.</p>
+      <button class="btn" id="scan-close">Batal</button>
+    </dialog>
+
+    <!-- settings -->
+    <dialog id="dlg-settings" class="sheet">
+      <form method="dialog">
+        <h3>Pengaturan</h3>
+        <label class="field">
+          <span>Nama perangkat</span>
+          <input id="set-name" maxlength="32" autocomplete="off" />
+        </label>
+        <label class="switch">
+          <span>
+            Selalu lewat cloud
+            <small>Lewati koneksi langsung. Lebih lambat, tapi stabil antar jaringan.</small>
+          </span>
+          <input type="checkbox" id="set-cloud" />
+        </label>
+        <p class="muted small" id="set-limits"></p>
+        <div class="install" id="install-tip" hidden>
+          <b>Pasang di iPhone</b>
+          <span>Ketuk tombol Bagikan <span data-i="share"></span> di Safari, lalu <i>Tambah ke Layar Utama</i>.</span>
+        </div>
+        <div class="row"><button class="btn primary" value="ok">Selesai</button></div>
+      </form>
+    </dialog>
+
+    <script src="/vendor/qrcode.js"></script>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
