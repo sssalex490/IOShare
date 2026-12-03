@@ -105,6 +105,18 @@
       </form>
     </dialog>
 
+    <!-- send text -->
+    <dialog id="dlg-text" class="sheet">
+      <form method="dialog">
+        <h3 id="text-title">Kirim teks</h3>
+        <textarea id="text-input" class="textarea" rows="6" maxlength="20000" placeholder="Tulis atau tempel teks, tautan, kode…"></textarea>
+        <div class="row">
+          <button class="btn" value="cancel">Batal</button>
+          <button class="btn primary" value="send" id="text-send" disabled>Kirim</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- join request (host) -->
     <dialog id="dlg-join" class="sheet">
       <form method="dialog">

@@ -15,5 +15,7 @@ export const icons = {
   cloud: (s) => svg('<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8z"/>', s),
   bolt: (s) => svg('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>', s),
   wifi: (s) => svg('<path d="M2.5 9a15 15 0 0 1 19 0M5.5 12.5a10 10 0 0 1 13 0M8.7 16a5 5 0 0 1 6.6 0"/><path d="M12 19.5v.01"/>', s),
+  text: (s) => svg('<path d="M5 6h14M5 11h14M5 16h9"/>', s),
+  copy: (s) => svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', s),
   share: (s) => svg('<path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>', s),
 };

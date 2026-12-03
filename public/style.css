@@ -214,3 +214,9 @@ dialog.scan[open] { display: flex; flex-direction: column; gap: 14px; }
 }
 .drop { position: fixed; inset: 12px; z-index: 40; border: 2.5px dashed var(--accent); border-radius: 28px; background: var(--accent-soft); backdrop-filter: blur(8px); display: grid; place-items: center; font-size: 22px; font-weight: 650; color: var(--accent); pointer-events: none; }
 input[type="file"] { display: none; }
+
+/* text messages */
+.peer-text { margin-top: 2px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+.textarea { width: 100%; resize: none; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.4; }
+.textarea:focus { outline: none; border-color: var(--accent); }
+.tcard.text .ts { white-space: pre-wrap; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); font-size: 15px; }

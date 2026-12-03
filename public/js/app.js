@@ -69,7 +69,11 @@ function renderPeers(session, el) {
     const tap = document.createElement("div");
     tap.className = "tap";
     tap.textContent = "Ketuk untuk kirim";
-    b.append(av, name, tap);
+    const tx = document.createElement("span");
+    tx.className = "peer-text";
+    tx.setAttribute("role", "button");
+    tx.innerHTML = icons.text(14) + "Teks";
+    b.append(av, name, tap, tx);
     frag.append(b);
   }
   el.replaceChildren(frag);
@@ -294,7 +298,26 @@ fileInput.addEventListener("change", () => {
 });
 document.addEventListener("click", (e) => {
   const p = e.target.closest(".peer");
+  if (p && e.target.closest(".peer-text")) return openText(p.dataset.session === "local" ? local : code, p.dataset.id, p.querySelector(".name").textContent);
   if (p) pick(p.dataset.session === "local" ? local : code, p.dataset.id);
+});
+
+// send text
+const textDlg = $("#dlg-text");
+let textTarget = null;
+function openText(session, peerId, name) {
+  textTarget = { session, peerId };
+  $("#text-title").textContent = `Kirim teks ke ${name}`;
+  $("#text-input").value = "";
+  $("#text-send").disabled = true;
+  textDlg.returnValue = "";
+  textDlg.showModal();
+  $("#text-input").focus();
+}
+$("#text-input").addEventListener("input", (e) => ($("#text-send").disabled = !e.target.value.trim()));
+textDlg.addEventListener("close", () => {
+  if (textDlg.returnValue !== "send" || !textTarget) return;
+  if (!textTarget.session.sendText(textTarget.peerId, $("#text-input").value)) toast("Gagal mengirim teks");
 });
 
 // drag & drop (desktop)
@@ -380,6 +403,7 @@ const END = new Set(["done", "failed", "declined"]);
 
 function renderTransfer(t) {
   if (t.state === "offered") return;
+  if (t.kind === "text") return renderText(t);
   let el = nodes.get(t.tid);
   if (!el) {
     el = document.createElement("div");
@@ -427,12 +451,37 @@ function renderTransfer(t) {
   }
 }
 
+function renderText(t) {
+  let el = nodes.get(t.tid);
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "tcard text";
+    el.innerHTML = '<div class="ti"></div><div class="tn"></div><div class="ts"></div><div class="ta"></div>';
+    el.querySelector(".ti").innerHTML = icons.text();
+    el.querySelector(".tn").textContent = t.dir === "in" ? `Teks dari ${t.peerName}` : `Teks terkirim ke ${t.peerName}`;
+    el.querySelector(".ts").textContent = t.text;
+    const act = el.querySelector(".ta");
+    for (const [label, a, cls] of [["Salin", "copy", "sbtn"], [icons.x(), "remove", "xbtn"]]) {
+      const b = document.createElement("button");
+      b.className = cls;
+      b.dataset.act = a;
+      b.dataset.tid = t.tid;
+      cls === "xbtn" ? (b.innerHTML = label) : (b.textContent = label);
+      act.append(b);
+    }
+    nodes.set(t.tid, el);
+    list.prepend(el);
+  }
+}
+
 list.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const t = transfers.get(b.dataset.tid);
   if (!t) return;
-  if (b.dataset.act === "remove") removeTransfer(t.tid);
+  if (b.dataset.act === "copy") {
+    navigator.clipboard?.writeText(t.text).then(() => { b.textContent = "Tersalin"; setTimeout(() => (b.textContent = "Salin"), 1500); }, () => toast("Tidak bisa menyalin"));
+  } else if (b.dataset.act === "remove") removeTransfer(t.tid);
   else if (b.dataset.act === "save") saveBlob(t.blob, t.name).then(() => t.state === "received" && (t.state = "done", bus.emit("transfer", t)));
   else if (b.dataset.act === "download") t.session.download(t);
 });

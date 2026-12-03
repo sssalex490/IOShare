@@ -29,6 +29,7 @@ const HIGH = 4 * 1024 * 1024;
 const LOW = 1024 * 1024;
 const DIRECT_DL_BYTES = 300 * 1024 * 1024; // above this, iOS streams via the browser instead of a Blob
 const P2P_TIMEOUT = 8000;
+const MAX_TEXT = 20000;
 
 const isId = (s) => typeof s === "string" && /^[a-f0-9]{32}$/.test(s);
 const isBid = (s) => typeof s === "string" && /^[a-f0-9]{12}$/.test(s);
@@ -316,6 +317,12 @@ export class Session extends Emitter {
         if (p && p.peerId === from) p.resolve({ ok: d.k === "accept", cloud: !!d.cloud });
         return;
       }
+      case "text": {
+        const peer = this.peers.get(from);
+        if (!peer || typeof d.text !== "string" || !d.text.trim()) return;
+        mkTransfer({ tid: "t-" + randHex(6), kind: "text", dir: "in", session: this, peerId: from, peerName: peer.name, name: "Teks", text: d.text.slice(0, MAX_TEXT), size: 0, state: "received" });
+        return;
+      }
       case "rtc":
         return this.onRtc(from, d);
       case "relay":
@@ -366,6 +373,14 @@ export class Session extends Emitter {
   }
 
   // ----- sending -----
+  sendText(peerId, text) {
+    const peer = this.peers.get(peerId);
+    text = String(text).slice(0, MAX_TEXT);
+    if (!peer || !text.trim()) return false;
+    if (!this.signal(peerId, { k: "text", text })) return false;
+    mkTransfer({ tid: "t-" + randHex(6), kind: "text", dir: "out", session: this, peerId, peerName: peer.name, name: "Teks", text, size: 0, state: "done" });
+    return true;
+  }
   async sendFiles(peerId, fileList) {
     const files = [...fileList].filter((f) => f.size > 0);
     const peer = this.peers.get(peerId);

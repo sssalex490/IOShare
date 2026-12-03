@@ -5,6 +5,7 @@ AirDrop-style file sharing that runs entirely in the browser. Send files between
 - **Two ways to connect**
   - **Local network**: open IOShare on devices behind the same Wi‑Fi and they find each other automatically.
   - **Code & QR**: one device shows a 4-digit code (and a QR), the other types or scans it. The host approves every join request.
+- **Files and text**: send any file, or a quick note, link or code, as text.
 - **Direct first**: files go device-to-device over WebRTC (no size limit, nothing stored). If a direct link cannot be made, IOShare falls back to temporary cloud storage.
 - **Auto-cleanup**: a cloud file is deleted ~90 seconds after it is downloaded (and after 60 minutes if nobody picks it up).
 - **Free to host**: Cloudflare Workers + R2 + Durable Objects. No accounts, no database, no tracking.
