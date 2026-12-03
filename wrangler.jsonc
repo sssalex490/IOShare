@@ -1,26 +1,48 @@
 {
-  "name": "ioshare",
-  "main": "src/index.js",
-  "compatibility_date": "2025-09-01",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/ws"]
-  },
-  "durable_objects": {
-    "bindings": [
-      { "name": "ROOM", "class_name": "Room" },
-      { "name": "KEEPER", "class_name": "FileKeeper" }
-    ]
-  },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "FileKeeper"] }],
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "ioshare-files" }],
-  "vars": {
-    // Max size of one file relayed through cloud storage (P2P has no limit).
-    "MAX_FILE_MB": "2048",
-    // Delay before a file is deleted after it was retrieved.
-    "DELETE_DELAY_SEC": "90",
-    // Safety net: delete files nobody retrieved after this many minutes.
-    "UNRETRIEVED_TTL_MIN": "60"
-  }
+	"name": "sssalex",
+	"main": "src/index.js",
+	"compatibility_date": "2025-09-01",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/api/*",
+			"/ws"
+		]
+	},
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "ROOM",
+				"class_name": "Room"
+			},
+			{
+				"name": "KEEPER",
+				"class_name": "FileKeeper"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"Room",
+				"FileKeeper"
+			]
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "FILES",
+			"bucket_name": "ioshare-files"
+		}
+	],
+	"vars": {
+		// Max size of one file relayed through cloud storage (P2P has no limit).
+		"MAX_FILE_MB": "2048",
+		// Delay before a file is deleted after it was retrieved.
+		"DELETE_DELAY_SEC": "90",
+		// Safety net: delete files nobody retrieved after this many minutes.
+		"UNRETRIEVED_TTL_MIN": "60"
+	}
 }
